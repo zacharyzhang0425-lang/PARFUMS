@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI人格测试 - 找到你的专属香水</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6b5b95',
+                        secondary: '#feb236',
+                        neutral: '#f7f7f7',
+                        dark: '#333333',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral min-h-screen font-sans text-dark">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="text-primary font-bold text-xl">Perfume MBTI</div>
+            <div class="text-gray-500 text-sm">
+                <i class="fa fa-share-alt mr-1"></i> 分享
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-6 max-w-2xl">
+        <!-- 开始页面 -->
+        <section id="start-screen" class="text-center py-10">
+            <div class="mb-8">
+                <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa fa-flask text-4xl text-primary"></i>
+                </div>
+                <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold mb-3 text-dark">找到你的专属香水</h1>
+                <p class="text-gray-600 mb-8">通过MBTI人格测试，发现最适合你的香水</p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-white rounded-lg p-4 shadow-sm card-hover">
+                    <div class="text-sm text-gray-500 mb-1">茶韵.英伦晨雾</div>
+                    <div class="text-xs text-gray-400">茶香柑橘调</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 shadow-sm card-hover">
+                    <div class="text-sm text-gray-500 mb-1">玫瑰废墟</div>
+                    <div class="text-xs text-gray-400">花香调</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 shadow-sm card-hover">
+                    <div class="text-sm text-gray-500 mb-1">苔痕</div>
+                    <div class="text-xs text-gray-400">水生木质调</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 shadow-sm card-hover">
+                    <div class="text-sm text-gray-500 mb-1">敦煌.月泉</div>
+                    <div class="text-xs text-gray-400">东方木质调</div>
+                </div>
+            </div>
+            
+            <button id="start-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-8 rounded-full transition-all duration-300 shadow-md hover:shadow-lg">
+                开始测试
+            </button>
+        </section>
+
+        <!-- 测试页面 -->
+        <section id="test-screen" class="hidden">
+            <!-- 进度条 -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-500 mb-2">
+                    <span>问题 <span id="current-question">1</span>/20</span>
+                    <span id="progress-percent">5%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-primary h-2.5 rounded-full" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- 问题卡片 -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h2 id="question-text" class="text-xl font-semibold mb-6">当你需要做重要决定时，你更倾向于？</h2>
+                
+                <div class="space-y-3">
+                    <button class="answer-btn w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-score="1">
+                        依靠逻辑分析和客观事实
+                    </button>
+                    <button class="answer-btn w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-score="2">
+                        考虑个人价值观和他人感受
+                    </button>
+                    <button class="answer-btn w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-score="3">
+                        权衡利弊后做出最实际的选择
+                    </button>
+                    <button class="answer-btn w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-score="4">
+                        跟随直觉，相信第一感觉
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 结果页面 -->
+        <section id="result-screen" class="hidden py-6">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2">你的专属香水</h2>
+                <p class="text-gray-600">基于你的MBTI人格特质</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div id="perfume-image" class="h-48 bg-gradient-to-r from-primary/20 to-primary/5 flex items-center justify-center">
+                    <i class="fa fa-flask text-6xl text-primary/70"></i>
+                </div>
+                <div class="p-6">
+                    <h3 id="perfume-name" class="text-xl font-bold mb-1">茶韵.英伦晨雾</h3>
+                    <p id="perfume-type" class="text-sm text-gray-500 mb-4">茶香柑橘调</p>
+                    
+                    <div class="mb-4">
+                        <h4 class="font-medium mb-2">适合你的人格特质：</h4>
+                        <p id="personality-traits" class="text-gray-600">你理性、冷静，喜欢清新自然的感觉，追求简约而不简单的生活方式。</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium mb-2">香水描述：</h4>
+                        <p id="perfume-description" class="text-gray-600">融合了大吉岭红茶的醇厚与佛手柑的清新，如同伦敦清晨的薄雾，淡雅而富有层次，适合内敛而有品味的你。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col space-y-3 mb-8">
+                <button id="restart-btn" class="bg-white border border-primary text-primary hover:bg-primary/5 font-medium py-3 px-6 rounded-full transition-all duration-300">
+                    重新测试
+                </button>
+                <button id="share-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-full transition-all duration-300">
+                    <i class="fa fa-share-alt mr-2"></i> 分享结果
+                </button>
+            </div>
+
+            <div class="text-center text-sm text-gray-500">
+                <p>你的MBTI类型：<span id="mbti-type" class="font-medium">INTP</span></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- 广告位 -->
+    <footer class="bg-white border-t mt-auto">
+        <div class="container mx-auto px-4 py-4">
+            <div id="ad-space" class="h-24 bg-gray-100 rounded-lg flex items-center justify-center border border-dashed border-gray-300">
+                <p class="text-gray-500 text-sm">广告位预留</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 问题数据
+        const questions = [
+            {
+                text: "当你需要做重要决定时，你更倾向于？",
+                options: [
+                    "依靠逻辑分析和客观事实",
+                    "考虑个人价值观和他人感受",
+                    "权衡利弊后做出最实际的选择",
+                    "跟随直觉，相信第一感觉"
+                ]
+            },
+            {
+                text: "在社交场合中，你通常感到？",
+                options: [
+                    "精力充沛，享受与人交流",
+                    "需要适度参与，保持平衡",
+                    "有些疲惫，更愿意观察",
+                    "尽量避免，更喜欢独处"
+                ]
+            },
+            {
+                text: "你更倾向于哪种休闲方式？",
+                options: [
+                    "参加聚会或集体活动",
+                    "与少数亲密朋友见面",
+                    "在家看书或听音乐",
+                    "独自探索新的地方"
+                ]
+            },
+            {
+                text: "对于计划，你的态度是？",
+                options: [
+                    "喜欢详细规划，按计划执行",
+                    "有大致计划，但保持灵活性",
+                    "视情况而定，不太喜欢约束",
+                    "讨厌计划，更喜欢随机应变"
+                ]
+            },
+            {
+                text: "当你学习新事物时，你偏好？",
+                options: [
+                    "理解理论和原理",
+                    "注重实际应用和案例",
+                    "通过实践和体验学习",
+                    "与他人讨论和交流想法"
+                ]
+            },
+            {
+                text: "你对美的感受更偏向于？",
+                options: [
+                    "简约、整洁的设计",
+                    "温暖、和谐的氛围",
+                    "独特、有个性的表达",
+                    "自然、未经修饰的状态"
+                ]
+            },
+            {
+                text: "在团队中，你更擅长？",
+                options: [
+                    "制定策略和指导方向",
+                    "协调关系和促进合作",
+                    "执行任务和解决具体问题",
+                    "提出创意和新的想法"
+                ]
+            },
+            {
+                text: "你对时间的看法是？",
+                options: [
+                    "非常重要，总是准时",
+                    "重要，但偶尔可以灵活",
+                    "不太在意，顺其自然",
+                    "视情况而定，有时很重视有时无所谓"
+                ]
+            },
+            {
+                text: "你更容易被哪种环境吸引？",
+                options: [
+                    "繁华的都市，充满活力",
+                    "温馨的小镇，人际关系紧密",
+                    "宁静的乡村，贴近自然",
+                    "独特的地方，有历史或文化底蕴"
+                ]
+            },
+            {
+                text: "当你感到压力大时，你会？",
+                options: [
+                    "分析问题，寻找解决方案",
+                    "与朋友或家人倾诉",
+                    "做一些能放松的活动",
+                    "独自思考，理清思绪"
+                ]
+            },
+            {
+                text: "你对新认识的人通常会？",
+                options: [
+                    "主动交流，很快熟悉起来",
+                    "保持礼貌，逐渐了解",
+                    "等待对方主动，再回应",
+                    "保持距离，需要时间建立信任"
+                ]
+            },
+            {
+                text: "你更看重物品的？",
+                options: [
+                    "实用性和功能性",
+                    "美观性和设计感",
+                    "独特性和意义",
+                    "耐用性和性价比"
+                ]
+            },
+            {
+                text: "在工作中，你更倾向于？",
+                options: [
+                    "有明确的目标和步骤",
+                    "有灵活的空间和自主性",
+                    "能帮助他人和团队",
+                    "能不断学习和创新"
+                ]
+            },
+            {
+                text: "你对规则的态度是？",
+                options: [
+                    "应该严格遵守，维持秩序",
+                    "大部分应该遵守，特殊情况可以灵活",
+                    "只遵守必要的，不需要太多约束",
+                    "规则往往限制创造力，不太喜欢"
+                ]
+            },
+            {
+                text: "你更容易记住？",
+                options: [
+                    "数字、事实和细节",
+                    "人脸、名字和关系",
+                    "经历、感受和情绪",
+                    "想法、概念和联系"
+                ]
+            },
+            {
+                text: "你对未来的态度是？",
+                options: [
+                    "有明确规划，并努力实现",
+                    "有大致方向，但不强求",
+                    "顺其自然，不做太多设想",
+                    "充满好奇，期待惊喜"
+                ]
+            },
+            {
+                text: "你更倾向于表达自己的？",
+                options: [
+                    "观点和分析",
+                    "感受和情感",
+                    "经验和做法",
+                    "想象和灵感"
+                ]
+            },
+            {
+                text: "在解决问题时，你通常会？",
+                options: [
+                    "逻辑推理，一步步分析",
+                    "考虑各种可能性，权衡选择",
+                    "借鉴经验，寻找实用方法",
+                    "发散思维，寻找创新方案"
+                ]
+            },
+            {
+                text: "你对变化的态度是？",
+                options: [
+                    "不太喜欢，更喜欢稳定",
+                    "可以接受，只要有准备",
+                    "无所谓，适应力强",
+                    "欢迎变化，带来新机会"
+                ]
+            },
+            {
+                text: "你认为自己更偏向于？",
+                options: [
+                    "理性、客观",
+                    "热情、体贴",
+                    "务实、可靠",
+                    "创意、灵活"
+                ]
+            }
+        ];
+
+        // 香水数据
+        const perfumes = [
+            {
+                name: "茶韵.英伦晨雾",
+                type: "茶香柑橘调",
+                traits: "你理性、冷静，喜欢清新自然的感觉，追求简约而不简单的生活方式。",
+                description: "融合了大吉岭红茶的醇厚与佛手柑的清新，如同伦敦清晨的薄雾，淡雅而富有层次，适合内敛而有品味的你。",
+                mbti: ["INTP", "INTJ", "ENTP", "ENTJ"]
+            },
+            {
+                name: "玫瑰废墟",
+                type: "花香调",
+                traits: "你热情、体贴，注重人际关系，富有同情心，情感丰富而细腻。",
+                description: "以保加利亚玫瑰为主调，混合了紫罗兰和白麝香，仿佛漫步在雨后的花园，温柔而富有感染力，与你温暖的个性相得益彰。",
+                mbti: ["INFP", "INFJ", "ENFP", "ENFJ"]
+            },
+            {
+                name: "苔痕",
+                type: "水生木质调",
+                traits: "你务实、可靠，喜欢稳定和舒适，注重实际体验，性格沉稳而有韧性。",
+                description: "海洋气息与雪松、檀香的完美结合，如同雨后森林的气息，清新而沉稳，展现你踏实而可靠的特质。",
+                mbti: ["ISTJ", "ISFJ", "ESTJ", "ESFJ"]
+            },
+            {
+                name: "敦煌.月泉",
+                type: "东方木质调",
+                traits: "你创意十足，灵活多变，对世界充满好奇，喜欢独特而有深度的事物。",
+                description: "融合了沉香、琥珀和东方香料，如同敦煌壁画般神秘而丰富，展现你独特的个性和深邃的内心世界。",
+                mbti: ["ISTP", "ISFP", "ESTP", "ESFP"]
+            }
+        ];
+
+        // DOM元素
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const questionText = document.getElementById('question-text');
+        const currentQuestion = document.getElementById('current-question');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const answerBtns = document.querySelectorAll('.answer-btn');
+        
+        // 结果页面元素
+        const perfumeName = document.getElementById('perfume-name');
+        const perfumeType = document.getElementById('perfume-type');
+        const personalityTraits = document.getElementById('personality-traits');
+        const perfumeDescription = document.getElementById('perfume-description');
+        const mbtiType = document.getElementById('mbti-type');
+
+        // 测试状态
+        let currentQuestionIndex = 0;
+        let scores = [];
+
+        // 开始测试
+        startBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            testScreen.classList.remove('hidden');
+            loadQuestion(currentQuestionIndex);
+        });
+
+        // 重新测试
+        restartBtn.addEventListener('click', () => {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            scores = [];
+        });
+
+        // 分享功能
+        shareBtn.addEventListener('click', () => {
+            alert('分享功能已触发，在实际环境中会调用分享接口');
+        });
+
+        // 加载问题
+        function loadQuestion(index) {
+            const question = questions[index];
+            questionText.textContent = question.text;
+            
+            // 更新选项
+            answerBtns.forEach((btn, i) => {
+                btn.textContent = question.options[i];
+                btn.onclick = () => handleAnswer(i + 1); // +1 因为选项分数从1开始
+            });
+            
+            // 更新进度
+            currentQuestion.textContent = index + 1;
+            const progress = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+        }
+
+        // 处理答案
+        function handleAnswer(score) {
+            scores.push(score);
+            
+            // 检查是否是最后一题
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            } else {
+                // 计算结果
+                calculateResult();
+                // 显示结果页面
+                testScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 简单的分数计算，将总分映射到四种香水
+            const totalScore = scores.reduce((sum, score) => sum + score, 0);
+            const avgScore = totalScore / scores.length;
+            
+            let perfumeIndex;
+            let mbti;
+            
+            if (avgScore <= 1.5) {
+                perfumeIndex = 0;
+                mbti = "INTJ";
+            } else if (avgScore <= 2.5) {
+                perfumeIndex = 1;
+                mbti = "INFJ";
+            } else if (avgScore <= 3.5) {
+                perfumeIndex = 2;
+                mbti = "ISTJ";
+            } else {
+                perfumeIndex = 3;
+                mbti = "ISFP";
+            }
+            
+            // 更新结果页面
+            const selectedPerfume = perfumes[perfumeIndex];
+            perfumeName.textContent = selectedPerfume.name;
+            perfumeType.textContent = selectedPerfume.type;
+            personalityTraits.textContent = selectedPerfume.traits;
+            perfumeDescription.textContent = selectedPerfume.description;
+            mbtiType.textContent = mbti;
+        }
+    </script>
+</body>
+</html>
